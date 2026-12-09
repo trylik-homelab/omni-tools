@@ -1,0 +1,19 @@
+# Keeps this repo's SHA-pinned GitHub Actions fresh (HOMEL-780, CICD_STANDARDS "Pinning GitHub Actions").
+# One grouped PR a month; an agent merges it on green CI from the weekly HOMEL sweep card, never --auto.
+# The fleet's own trylik-homelab/*@ci-v1 actions are a moving tag and are not pinned, so Dependabot
+# ignores them (it cannot read the private homelab repo; looking it up fails the update job).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "trylik-homelab/*"
+    commit-message:
+      prefix: "chore(deps)"
