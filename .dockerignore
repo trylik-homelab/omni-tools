@@ -3,3 +3,6 @@ playwright-report
 coverage
 dist
 test-results
+.git
+**/.env*
+!**/.env.example
