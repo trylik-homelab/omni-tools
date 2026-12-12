@@ -17,19 +17,29 @@ const FormikListenerComponent = <T,>({
   onValuesChange
 }: {
   input: any;
-  compute: (optionsValues: T, input: any) => void;
+  compute: (optionsValues: T, input: any) => void | Promise<void>;
   onValuesChange?: (values: T) => void;
 }) => {
   const { values } = useFormikContext<T>();
   const { showSnackBar } = useContext(CustomSnackBarContext);
 
   React.useEffect(() => {
-    try {
-      compute(values, input);
-    } catch (exception: unknown) {
-      if (exception instanceof Error) showSnackBar(exception.message, 'error');
-      else console.error(exception);
-    }
+    let isCurrent = true;
+    const run = async () => {
+      try {
+        await compute(values, input);
+      } catch (exception: unknown) {
+        // The input or options changed meanwhile: a newer run reports instead.
+        if (!isCurrent) return;
+        if (exception instanceof Error)
+          showSnackBar(exception.message, 'error');
+        else console.error(exception);
+      }
+    };
+    void run();
+    return () => {
+      isCurrent = false;
+    };
   }, [values, input, showSnackBar]);
 
   useEffect(() => {
@@ -50,7 +60,10 @@ interface ToolContentProps<Options, Input> extends ToolComponentProps {
    * should return non-empty array or null
    */
   getGroups: GetGroupsType<Options> | null;
-  compute: (optionsValues: Options, input: Input) => void;
+  /**
+   * Errors it throws, or rejects with, are shown to the user.
+   */
+  compute: (optionsValues: Options, input: Input) => void | Promise<void>;
   toolInfo?: {
     title: string;
     description?: string;
