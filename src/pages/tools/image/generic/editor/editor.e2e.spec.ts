@@ -26,14 +26,33 @@ test('image editor annotates with text and exports the edited image', async ({
   await expect(canvas).toBeVisible();
   await page.locator('.FIE_tab', { hasText: 'Annotate' }).click();
   await page.locator('.FIE_text-tool-button').click();
-  // The text options row resizes the canvas, so wait for it before measuring.
+  // Opening the text options resizes the canvas a moment later: measure it only
+  // once two readings in a row agree.
   await expect(page.locator('.FIE_text-tool-options').first()).toBeVisible();
+  // The mouse only reaches what is inside the viewport.
+  await canvas.evaluate((element) =>
+    element.scrollIntoView({ block: 'center', behavior: 'instant' })
+  );
+  let previous = '';
+  await expect
+    .poll(
+      async () => {
+        const current = JSON.stringify(await canvas.boundingBox());
+        const isSteady = current === previous;
+        previous = current;
+        return isSteady;
+      },
+      { intervals: [300] }
+    )
+    .toBe(true);
   const box = (await canvas.boundingBox())!;
   const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
   await page.mouse.move(x - 50, y - 30);
   await page.mouse.down();
   await page.mouse.move(x + 80, y + 40, { steps: 8 });
   await page.mouse.up();
+  // Undo becomes available once the annotation exists.
+  await expect(page.locator('.FIE_topbar-undo-button')).toBeEnabled();
 
   await page.locator('.FIE_topbar-save-button').click();
   const downloadPromise = page.waitForEvent('download');
