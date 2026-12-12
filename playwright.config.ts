@@ -9,7 +9,7 @@ export default defineConfig({
   reporter: [['html', { open: 'never' }]],
   use: {
     baseURL: 'http://localhost:4173',
-    trace: 'on-first-retry'
+    trace: process.env.CI ? 'retain-on-failure' : 'on-first-retry'
   },
   webServer: {
     command: 'npm run build && npm run serve',

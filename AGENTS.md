@@ -57,15 +57,25 @@ npm run dev                # vite dev server → http://localhost:5173
 - Ports: when you stop a server, free it with `fuser -k 4173/tcp` rather than `pkill -f vite`,
   because `pkill -f` also matches the invoking shell's own command line.
 
-## CI (`.github/workflows/ci.yml`)
+## CI (`.github/workflows/ci.yml`, `e2e.yml`, `ci-escalate.yml`)
 
-Runs on every PR to `main` and on push to `main`. It uses **GitHub-hosted `ubuntu-latest` on purpose**:
-the repo is public, and the org's self-hosted runner group blocks public repos (HOMEL-354/355).
-Don't move it to `[self-hosted, homelab]`.
+Runs on every PR to `main` and on push to `main`. It uses **GitHub-hosted `ubuntu-latest` /
+`ubuntu-24.04` on purpose**: the repo is public, and the org's self-hosted runner group blocks
+public repos (HOMEL-354/355). Don't move it to `[self-hosted, homelab]`.
 
-- `test-and-build` (`npm run test` + `npm run build`) is **the real gate**.
-- `Playwright Tests` is `continue-on-error`. Upstream's image tools flake in headless CI, so it
-  shows red without blocking. Don't read a red Playwright job as your regression without checking the report.
+- `test-and-build` in `ci.yml` (`npm run test` + `npm run build`) runs in full on every PR.
+- Browser tests run under the **two-path CI standard** (HOMEL-516 / OMNI-3) in `e2e.yml`, driven by
+  `.github/ci-paths.json` (pinned by `src/ci-paths.test.ts`). Because this repo is public and
+  cannot call private `trylik-homelab/homelab/actions/*`, the five shared actions (`_lib`,
+  `ci-path`, `e2e-shard-report`, `e2e-merge`, `nightly-report`, `ci-escalate`) are copied into
+  `.github/actions/`.
+  - `CI path` labels each PR `ci-path:short` or `ci-path:long`. Adding `ci:long` triggers
+    `ci-escalate.yml` to re-run `e2e.yml` on the long path.
+  - `shards: 1` is chosen by measurement: the full Playwright test run is ~70–95s while
+    `playwright install --with-deps` dominates wall-clock time on GitHub-hosted runners.
+  - Read the single check **`E2E result`** for the browser verdict.
+  - Nightly runs (`schedule` / `workflow_dispatch` on `main`) run the full suite and gate the short
+    path.
 - `deploy` (Netlify) is an upstream leftover and a **no-op**: the secrets are unset, and the log
   says "Netlify credentials not provided, not deployable". A green `deploy` does **not** mean shipped.
 
