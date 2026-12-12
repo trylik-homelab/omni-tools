@@ -3,6 +3,7 @@
   "long": [
     { "glob": "package.json", "why": "dependencies or scripts" },
     { "glob": "package-lock.json", "why": "dependency lockfile" },
+    { "glob": ".nvmrc", "why": "Node version for CI and the build" },
     { "glob": "Dockerfile", "why": "production container image" },
     { "glob": ".dockerignore", "why": "container build context" },
     { "glob": "index.html", "why": "app HTML entrypoint" },
