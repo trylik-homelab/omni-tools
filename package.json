@@ -22,9 +22,7 @@
     "script:create:tool": "node scripts/create-tool.mjs",
     "lint": "eslint src --max-warnings=0 --fix",
     "typecheck": "tsc --project tsconfig.json --noEmit",
-    "prepare": "husky install",
-    "i18n:pull": "locize download --project-id e7156a3e-66fb-4035-a0f0-cebf1c63a3ba --path ./public/locales",
-    "i18n:sync": "locize sync --project-id e7156a3e-66fb-4035-a0f0-cebf1c63a3ba --path ./public/locales --update-values true --reference-language-only false -compare-modification-time true"
+    "prepare": "husky install"
   },
   "dependencies": {
     "@emotion/react": "^11.11.4",
@@ -63,8 +61,6 @@
     "js-quantities": "^1.8.0",
     "jspdf": "^4.2.1",
     "jszip": "^3.10.2",
-    "lint-staged": "^17.6.2",
-    "locize": "^4.7.0",
     "lodash": "^4.18.1",
     "mime": "^4.1.2",
     "morsee": "^1.0.9",
@@ -108,7 +104,6 @@
     "@typescript-eslint/parser": "^8.73.0",
     "@vitejs/plugin-react-swc": "^4.3.3",
     "@vitest/ui": "^5.1.1",
-    "autoprefixer": "^10.7.0",
     "eslint": "^10.15.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.7",
@@ -116,8 +111,7 @@
     "eslint-plugin-tailwindcss": "^4.4.0",
     "happy-dom": "^21.0.4",
     "husky": "^9.0.11",
-    "i18next-locize-backend": "^10.1.0",
-    "locize-cli": "^12.10.9",
+    "lint-staged": "^17.6.2",
     "monaco-editor": "^0.57.0",
     "postcss": "^8.5.33",
     "prettier": "^3.10.1",
