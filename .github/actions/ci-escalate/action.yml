@@ -1,0 +1,25 @@
+name: CI escalate
+description: >-
+  When the escalate label is added to a PR, re-run its browser-test workflow
+  so it re-decides the path as long (HOMEL-516). Call it from a workflow that
+  runs on `pull_request: types: [labeled]` with `actions: write`.
+inputs:
+  github-auth:
+    description: Token with actions:write (github.token with that permission).
+    required: true
+  workflow:
+    description: File name of the browser-test workflow to re-run, e.g. e2e.yml
+    required: true
+  label:
+    description: The escalate label
+    required: false
+    default: "ci:long"
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-auth }}
+        CI_WORKFLOW: ${{ inputs.workflow }}
+        ESCALATE_LABEL: ${{ inputs.label }}
+      run: python3 "$GITHUB_ACTION_PATH/ci_escalate.py"

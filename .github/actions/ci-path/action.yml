@@ -1,0 +1,37 @@
+name: CI path
+description: >-
+  Decide whether a run takes the short or the long CI path from the repo's
+  .github/ci-paths.json, and record the decision on the PR (HOMEL-516).
+inputs:
+  github-auth:
+    description: Token with actions:read, pull-requests:write and issues:write (github.token is enough).
+    required: true
+  config:
+    description: Path of the rules file in the calling repo.
+    required: false
+    default: .github/ci-paths.json
+outputs:
+  path:
+    description: short or long
+    value: ${{ steps.decide.outputs.path }}
+  reason:
+    description: One line saying why
+    value: ${{ steps.decide.outputs.reason }}
+  specs:
+    description: Space-separated browser spec files to run on the short path (empty on long = whole suite)
+    value: ${{ steps.decide.outputs.specs }}
+  shard_total:
+    description: How many shards the browser suite is split into for this run
+    value: ${{ steps.decide.outputs.shard_total }}
+  shards:
+    description: JSON array of shard indexes, for a job matrix
+    value: ${{ steps.decide.outputs.shards }}
+runs:
+  using: composite
+  steps:
+    - id: decide
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-auth }}
+        CI_PATHS_CONFIG: ${{ inputs.config }}
+      run: python3 "$GITHUB_ACTION_PATH/ci_path.py"

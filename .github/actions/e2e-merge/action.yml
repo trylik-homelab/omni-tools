@@ -1,0 +1,52 @@
+name: E2E merge
+description: >-
+  Add the browser-test shards of this run up into one verdict: all shards
+  green, requested spec files selected on short, every selected test ran
+  exactly once, flaky tests reported as flaky (HOMEL-516, HOMEL-534).
+  Run it in a job that `needs` the path and shard jobs, with the
+  `if:` given in CICD_STANDARDS.md § Two-path CI (neither plain always() nor !cancelled()).
+inputs:
+  github-auth:
+    description: Token with actions:read and checks:read (github.token is enough).
+    required: true
+  shard-total:
+    description: Number of shards the run was split into
+    required: true
+  job-prefix:
+    description: Name prefix of the shard jobs
+    required: false
+    default: "e2e shard "
+  path:
+    description: short or long; short requires the ci-path selection notice and matching listed files
+    required: false
+    default: ""
+outputs:
+  verdict:
+    description: green or red
+    value: ${{ steps.merge.outputs.verdict }}
+  flaky:
+    description: Number of tests that passed only on retry
+    value: ${{ steps.merge.outputs.flaky }}
+  failed:
+    description: Number of failed tests
+    value: ${{ steps.merge.outputs.failed }}
+  tests:
+    description: Number of tests that ran
+    value: ${{ steps.merge.outputs.tests }}
+  wall_seconds:
+    description: First shard start to last shard finish
+    value: ${{ steps.merge.outputs.wall_seconds }}
+  detail:
+    description: One line listing what made the run red (empty when green)
+    value: ${{ steps.merge.outputs.detail }}
+runs:
+  using: composite
+  steps:
+    - id: merge
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-auth }}
+        SHARD_TOTAL: ${{ inputs.shard-total }}
+        SHARD_JOB_PREFIX: ${{ inputs.job-prefix }}
+        CI_PATH: ${{ inputs.path }}
+      run: python3 "$GITHUB_ACTION_PATH/e2e_merge.py"

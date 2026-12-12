@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "long": [
+    { "glob": "package.json", "why": "dependencies or scripts" },
+    { "glob": "package-lock.json", "why": "dependency lockfile" },
+    { "glob": "Dockerfile", "why": "production container image" },
+    { "glob": ".dockerignore", "why": "container build context" },
+    { "glob": "index.html", "why": "app HTML entrypoint" },
+    {
+      "glob": "vite.config.*",
+      "why": "Vite and Vitest build/test configuration"
+    },
+    { "glob": "tsconfig*.json", "why": "TypeScript configuration" },
+    {
+      "glob": "playwright.config.*",
+      "why": "Playwright browser test configuration"
+    },
+    { "glob": "postcss.config.*", "why": "PostCSS / Tailwind configuration" },
+    { "glob": "tailwind.config.*", "why": "Tailwind CSS configuration" },
+    { "glob": "eslint.config.*", "why": "ESLint configuration" },
+    { "glob": "scripts/**", "why": "build and asset scripts" },
+    { "glob": "src/index.tsx", "why": "application entrypoint" },
+    { "glob": "src/tailwind.css", "why": "global styles" },
+    { "glob": "src/@types/**", "why": "shared TypeScript type declarations" },
+    { "glob": "src/components/**", "why": "shared UI components" },
+    {
+      "glob": "src/config/**",
+      "why": "shared runtime configuration (Monaco, routing)"
+    },
+    { "glob": "src/contexts/**", "why": "shared React contexts" },
+    { "glob": "src/hooks/**", "why": "shared React hooks" },
+    { "glob": "src/i18n/**", "why": "i18n and Polish-default language setup" },
+    { "glob": "src/lib/**", "why": "shared library code" },
+    { "glob": "src/providers/**", "why": "shared app providers" },
+    {
+      "glob": "src/tools/**",
+      "why": "tool registry and shared tool definitions"
+    },
+    { "glob": "src/utils/**", "why": "shared utility modules" },
+    { "glob": "public/locales/**", "why": "shared UI translations" }
+  ],
+  "browser": {
+    "specs": ["src/**/*.e2e.spec.ts", "src/**/*.e2e.ts"],
+    "smoke": ["src/dependency-maintenance.e2e.spec.ts"],
+    "shards": 1
+  },
+  "nightly": {
+    "workflow": "e2e.yml",
+    "maxAgeHours": 48
+  },
+  "escalateLabel": "ci:long"
+}

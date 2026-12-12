@@ -1,0 +1,160 @@
+name: E2E
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  schedule:
+    - cron: '15 3 * * *'
+  workflow_dispatch:
+    inputs:
+      drill_fail:
+        description: 'Fail on purpose to test the nightly alert path'
+        type: boolean
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  path:
+    name: CI path
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+      issues: write
+    outputs:
+      path: ${{ steps.decide.outputs.path }}
+      reason: ${{ steps.decide.outputs.reason }}
+      specs: ${{ steps.decide.outputs.specs }}
+      shards: ${{ steps.decide.outputs.shards }}
+      shard_total: ${{ steps.decide.outputs.shard_total }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: decide
+        uses: ./.github/actions/ci-path
+        with:
+          github-auth: ${{ github.token }}
+
+  e2e:
+    needs: path
+    name: e2e shard ${{ matrix.shard }}/${{ needs.path.outputs.shard_total }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.path.outputs.shards) }}
+    # Pinned (OMNI-7): ubuntu-latest rolled to 26.04 and Playwright's
+    # --with-deps check can reject newer Ubuntu releases before tests run.
+    # Public repo stays on GitHub-hosted runners on purpose (AGENTS.md).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps
+      - name: List the selected tests
+        env:
+          E2E_SPECS: ${{ needs.path.outputs.specs }}
+        run: |
+          set -f
+          npx playwright test --list --reporter=json $E2E_SPECS > e2e-list.json
+      - name: Run browser tests
+        env:
+          E2E_SPECS: ${{ needs.path.outputs.specs }}
+          SHARD: ${{ matrix.shard }}/${{ needs.path.outputs.shard_total }}
+          PLAYWRIGHT_JSON_OUTPUT_NAME: e2e-report.json
+          DRILL_FAIL: ${{ github.event_name == 'workflow_dispatch' && inputs.drill_fail || 'false' }}
+        run: |
+          if [ "$DRILL_FAIL" = "true" ]; then
+            echo "drill_fail=true — failing on purpose to verify nightly alerting"
+            exit 1
+          fi
+          set -f
+          npx playwright test --shard="$SHARD" --reporter=list,json $E2E_SPECS
+      - id: shard_report
+        if: always()
+        uses: ./.github/actions/e2e-shard-report
+        with:
+          report: e2e-report.json
+          list: e2e-list.json
+          shard: ${{ matrix.shard }}
+          shard-total: ${{ needs.path.outputs.shard_total }}
+      - name: Upload Playwright traces on failure or flake
+        if: ${{ !cancelled() && (failure() || steps.shard_report.outputs.keep_evidence == 'true') }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces-shard-${{ matrix.shard }}
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  result:
+    name: E2E result
+    needs: [path, e2e]
+    if: ${{ always() && (!cancelled() || (needs.path.result == 'success' && needs.e2e.result == 'success')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+    outputs:
+      detail: ${{ steps.merge.outputs.detail }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/actions
+      - id: merge
+        uses: ./.github/actions/e2e-merge
+        with:
+          github-auth: ${{ github.token }}
+          shard-total: ${{ needs.path.outputs.shard_total }}
+          path: ${{ needs.path.outputs.path }}
+
+  nightly:
+    needs: [path, e2e, result]
+    if: ${{ !cancelled() && github.ref_name == github.event.repository.default_branch && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/actions
+      - uses: ./.github/actions/nightly-report
+        with:
+          github-auth: ${{ github.token }}
+          result: ${{ needs.result.result }}
+          detail: ${{ needs.result.outputs.detail }}
+          drill: ${{ github.event_name == 'workflow_dispatch' && inputs.drill_fail || 'false' }}
+          planik-project: OMNI
+          planik-api-url: ${{ secrets.PLANIK_API_URL }}
+          planik-auth: ${{ secrets.PLANIK_SERVICE_TOKEN }}
+          pm-bot-key: ${{ secrets.PM_BOT_KEY }}
