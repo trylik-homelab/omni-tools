@@ -1,3 +1,4 @@
+import { userRegExp } from '@utils/regex';
 export type SplitOperatorType = 'symbol' | 'regex';
 
 // function that split the array into an array of subarray of desired length
@@ -62,7 +63,7 @@ export function chunkList(
       array = input.split(splitSeparator);
       break;
     case 'regex':
-      array = input.split(new RegExp(splitSeparator));
+      array = input.split(userRegExp(splitSeparator));
       break;
   }
   // delete empty items after intial split

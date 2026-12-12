@@ -1,3 +1,4 @@
+import { userRegExp } from '@utils/regex';
 import { InitialValuesType } from './initialValues';
 
 function isFieldsEmpty(textField: string, searchField: string) {
@@ -28,10 +29,10 @@ function replaceTextWithRegexp(
     if (match) {
       // Input is in /pattern/flags format
       const [, pattern, flags] = match;
-      return text.replace(new RegExp(pattern, flags), replaceValue);
+      return text.replace(userRegExp(pattern, flags), replaceValue);
     } else {
       // Input is a raw pattern - don't escape it
-      return text.replace(new RegExp(searchRegexp, 'g'), replaceValue);
+      return text.replace(userRegExp(searchRegexp, 'g'), replaceValue);
     }
   } catch (err) {
     // console.error('Invalid regular expression:', err);

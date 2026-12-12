@@ -37,7 +37,7 @@ export async function mergeVideos(
         await ffmpeg.writeFile(fileName, fileData);
         console.log(`Successfully wrote ${fileName}`);
       } catch (fileError) {
-        console.error(`Failed to write ${fileName}:`, fileError);
+        console.error('Failed to write %s:', fileName, fileError);
         throw new Error(`Failed to process input file ${i + 1}: ${fileError}`);
       }
     }
@@ -127,7 +127,7 @@ export async function mergeVideos(
         await ffmpeg.deleteFile(fileName);
       } catch (cleanupError) {
         // Ignore cleanup errors - they're not critical
-        console.warn(`Could not delete ${fileName}:`, cleanupError);
+        console.warn('Could not delete %s:', fileName, cleanupError);
       }
     }
   }

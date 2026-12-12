@@ -1,3 +1,4 @@
+import { escapeRegExp } from '@utils/regex';
 import { InitialValuesType } from './types';
 
 export function censorText(input: string, options: InitialValuesType): string {
@@ -16,8 +17,7 @@ export function censorText(input: string, options: InitialValuesType): string {
   let censoredText = input;
 
   for (const word of wordsToCensor) {
-    const escapedWord = escapeRegex(word);
-    const pattern = new RegExp(`\\b${escapedWord}\\b`, 'giu');
+    const pattern = new RegExp(`\\b${escapeRegExp(word)}\\b`, 'giu'); // nosemgrep: detect-non-literal-regexp
 
     const replacement = options.censoredBySymbol
       ? options.eachLetter
@@ -29,13 +29,6 @@ export function censorText(input: string, options: InitialValuesType): string {
   }
 
   return censoredText;
-}
-
-/**
- * Escapes RegExp special characters in a string
- */
-function escapeRegex(str: string): string {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 /**

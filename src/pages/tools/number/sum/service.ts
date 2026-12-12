@@ -19,7 +19,7 @@ export const compute = (
     const parts = input.split(separator);
     // Filter out and convert parts that are numbers
     numbers = parts
-      .filter((part) => !isNaN(Number(part)) && part.trim() !== '')
+      .filter((part) => !Number.isNaN(Number(part)) && part.trim() !== '')
       .map(Number);
   }
   if (printRunningSum) {

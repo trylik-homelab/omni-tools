@@ -41,10 +41,10 @@ export default function CropImage({ title }: ToolComponentProps) {
 
     const { xPosition, yPosition, cropWidth, cropHeight, cropShape } =
       optionsValues;
-    const x = parseInt(xPosition);
-    const y = parseInt(yPosition);
-    const width = parseInt(cropWidth);
-    const height = parseInt(cropHeight);
+    const x = Number.parseInt(xPosition);
+    const y = Number.parseInt(yPosition);
+    const width = Number.parseInt(cropWidth);
+    const height = Number.parseInt(cropHeight);
     const isCircular = cropShape === 'circular';
 
     const processImage = async (
@@ -108,7 +108,7 @@ export default function CropImage({ title }: ToolComponentProps) {
       }, file.type);
     };
 
-    processImage(input, x, y, width, height, isCircular);
+    return processImage(input, x, y, width, height, isCircular);
   };
   const handleCropChange =
     (values: InitialValuesType, updateField: UpdateField<InitialValuesType>) =>
@@ -213,12 +213,12 @@ export default function CropImage({ title }: ToolComponentProps) {
       showCropOverlay={!!input}
       cropShape={values.cropShape as 'rectangular' | 'circular'}
       cropPosition={{
-        x: parseInt(values.xPosition || '0'),
-        y: parseInt(values.yPosition || '0')
+        x: Number.parseInt(values.xPosition || '0'),
+        y: Number.parseInt(values.yPosition || '0')
       }}
       cropSize={{
-        width: parseInt(values.cropWidth || '100'),
-        height: parseInt(values.cropHeight || '100')
+        width: Number.parseInt(values.cropWidth || '100'),
+        height: Number.parseInt(values.cropHeight || '100')
       }}
       onCropChange={handleCropChange(values, updateField)}
     />

@@ -50,7 +50,7 @@ export function DiscordTimestampGenerator(
 
     const raw = datetime.trim();
     const date = enforceUTC ? new Date(raw + 'Z') : new Date(raw);
-    if (!isNaN(date.getTime())) {
+    if (!Number.isNaN(date.getTime())) {
       results.push(compute(date, format));
     } else {
       results.push(`❌  ${datetime}`); // keep original if unparseable

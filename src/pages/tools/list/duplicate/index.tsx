@@ -109,7 +109,7 @@ export default function Duplicate({ title }: ToolComponentProps) {
   const compute = (optionsValues: InitialValuesType, input: string) => {
     if (input) {
       try {
-        const copy = parseFloat(optionsValues.copy);
+        const copy = Number.parseFloat(optionsValues.copy);
         setResult(
           duplicateList(
             optionsValues.splitOperatorType,

@@ -84,7 +84,7 @@ export default function CompressPdf({
       }
     };
 
-    getPdfInfo();
+    void getPdfInfo(); // handles its own errors
   }, [input]);
 
   const formatFileSize = (bytes: number): string => {
@@ -94,7 +94,9 @@ export default function CompressPdf({
     const sizes = ['Bytes', 'KB', 'MB', 'GB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
 
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    return (
+      Number.parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
+    );
   };
 
   const compute = async (values: InitialValuesType, input: File | null) => {

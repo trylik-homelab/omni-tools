@@ -69,7 +69,7 @@ export async function buildPdf(
   const results = await Promise.all(
     files.map((file) =>
       loadImage(file).catch((err) => {
-        console.warn(`Skipping ${file.name}:`, err);
+        console.warn('Skipping %s:', file.name, err);
         return null;
       })
     )

@@ -1,3 +1,4 @@
+import { userRegExp } from '@utils/regex';
 export type SplitOperatorType = 'symbol' | 'regex';
 
 function leftUnwrap(
@@ -48,7 +49,7 @@ export function unwrapList(
       array = input.split(splitSeparator);
       break;
     case 'regex':
-      array = input.split(new RegExp(splitSeparator));
+      array = input.split(userRegExp(splitSeparator));
       break;
   }
   if (deleteEmptyItems) {

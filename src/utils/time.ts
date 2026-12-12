@@ -46,9 +46,9 @@ export function humanTimeValidation(input: string): TimeValidationResult {
   // every character should be a digit
   if (![h, m, s].every((x) => /^\d+$/.test(x))) return result;
 
-  const hours = parseInt(h);
-  const minutes = parseInt(m);
-  const seconds = parseInt(s);
+  const hours = Number.parseInt(h);
+  const minutes = Number.parseInt(m);
+  const seconds = Number.parseInt(s);
 
   if (minutes < 0 || minutes > 59) return result;
   if (seconds < 0 || seconds > 59) return result;
@@ -69,10 +69,12 @@ export function parseDateInput(input: string): {
   dateTime: string;
   utcOffset: string | null;
 } {
-  const match = input.trim().match(/^(.+?)\s*([+-]\d{2}:\d{2}|Z)$/);
-  if (!match) return { dateTime: input.trim(), utcOffset: null };
+  const trimmed = input.trim();
+  const offset = trimmed.match(/(?:[+-]\d{2}:\d{2}|Z)$/);
+  // An offset with nothing in front of it is not a date.
+  if (!offset?.index) return { dateTime: trimmed, utcOffset: null };
   return {
-    dateTime: match[1].trim(),
-    utcOffset: match[2] ?? null
+    dateTime: trimmed.slice(0, offset.index).trim(),
+    utcOffset: offset[0]
   };
 }

@@ -70,7 +70,7 @@ export default function RandomNumberGenerator({
           <TextFieldWithDesc
             value={values.minValue.toString()}
             onOwnChange={(value) =>
-              updateField('minValue', parseInt(value) || 1)
+              updateField('minValue', Number.parseInt(value) || 1)
             }
             description={t(
               'randomNumberGenerator.options.range.minDescription'
@@ -85,7 +85,7 @@ export default function RandomNumberGenerator({
           <TextFieldWithDesc
             value={values.maxValue.toString()}
             onOwnChange={(value) =>
-              updateField('maxValue', parseInt(value) || 100)
+              updateField('maxValue', Number.parseInt(value) || 100)
             }
             description={t(
               'randomNumberGenerator.options.range.maxDescription'
@@ -106,7 +106,9 @@ export default function RandomNumberGenerator({
         <Box>
           <TextFieldWithDesc
             value={values.count.toString()}
-            onOwnChange={(value) => updateField('count', parseInt(value) || 10)}
+            onOwnChange={(value) =>
+              updateField('count', Number.parseInt(value) || 10)
+            }
             description={t(
               'randomNumberGenerator.options.generation.countDescription'
             )}

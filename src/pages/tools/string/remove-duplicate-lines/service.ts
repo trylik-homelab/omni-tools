@@ -1,3 +1,5 @@
+import { compareCodeUnits } from '@utils/string';
+
 export type NewlineOption = 'preserve' | 'filter' | 'delete';
 export type DuplicateRemovalMode = 'all' | 'consecutive' | 'unique';
 
@@ -62,7 +64,7 @@ export default function removeDuplicateLines(
 
   // Sort lines if option is selected
   if (options.sortLines) {
-    processedLines.sort();
+    processedLines.sort(compareCodeUnits);
   }
 
   // Process newlines for output

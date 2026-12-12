@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { generatePassword } from './service';
 import { initialValues } from './initialValues';
 
@@ -139,5 +139,22 @@ describe('generatePassword', () => {
     const options = { ...initialValues, length: '-5' };
     const result = generatePassword(options);
     expect(result).toBe('');
+  });
+});
+
+describe('generatePassword randomness', () => {
+  it('never uses the predictable Math.random()', () => {
+    const mathRandom = vi.spyOn(Math, 'random');
+    const password = generatePassword({
+      length: '64',
+      includeLowercase: true,
+      includeUppercase: true,
+      includeNumbers: true,
+      includeSymbols: true,
+      avoidAmbiguous: false
+    });
+    expect(password).toHaveLength(64);
+    expect(mathRandom).not.toHaveBeenCalled();
+    mathRandom.mockRestore();
   });
 });

@@ -10,10 +10,10 @@ function computeUnixToDate(input: string, useLocalTime: boolean): string {
 
   if (input.length > 10) return 'ms not supported, divide by 1000';
 
-  const timestamp = parseInt(input, 10);
+  const timestamp = Number.parseInt(input, 10);
 
   const date = new Date(timestamp * 1000); // Convert from seconds to milliseconds
-  if (isNaN(date.getTime())) return '';
+  if (Number.isNaN(date.getTime())) return '';
 
   if (useLocalTime) {
     const year = date.getFullYear();
@@ -43,7 +43,7 @@ function computeDateToUnix(input: string, useLocalTime: boolean): string {
       const hh = String(Math.floor(absMinutes / 60)).padStart(2, '0');
       const mm = String(absMinutes % 60).padStart(2, '0');
       const unix = Date.parse(`${normalized}${sign}${hh}:${mm}`) / 1000;
-      return isNaN(unix) ? '' : `${unix}`;
+      return Number.isNaN(unix) ? '' : `${unix}`;
     }
 
     if (utcOffset) {
@@ -52,12 +52,12 @@ function computeDateToUnix(input: string, useLocalTime: boolean): string {
       const unix =
         Date.parse(`${normalized}${utcOffset === 'Z' ? 'Z' : utcOffset}`) /
         1000;
-      return isNaN(unix) ? '' : `${unix}`;
+      return Number.isNaN(unix) ? '' : `${unix}`;
     }
 
     // Default: treat as UTC
     const unix = Date.parse(`${normalized}Z`) / 1000;
-    return isNaN(unix) ? '' : `${unix}`;
+    return Number.isNaN(unix) ? '' : `${unix}`;
   } catch {
     return '';
   }

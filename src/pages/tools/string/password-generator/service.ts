@@ -1,8 +1,9 @@
+import { randomInt } from '@utils/random';
 import type { InitialValuesType } from './initialValues';
 
 export function generatePassword(options: InitialValuesType): string {
-  const length = parseInt(options.length || '', 10);
-  if (isNaN(length) || length <= 0) {
+  const length = Number.parseInt(options.length || '', 10);
+  if (Number.isNaN(length) || length <= 0) {
     return '';
   }
 
@@ -31,8 +32,7 @@ export function generatePassword(options: InitialValuesType): string {
 
   let pwd = '';
   for (let i = 0; i < length; i++) {
-    const idx = Math.floor(Math.random() * charset.length);
-    pwd += charset[idx];
+    pwd += charset[randomInt(charset.length)];
   }
   return pwd;
 }

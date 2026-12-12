@@ -99,3 +99,14 @@ export function getCsvHeaders(
 
   return [];
 }
+
+/**
+ * True when a line holds nothing but delimiters and whitespace.
+ * Compares characters instead of building a regex, so delimiters such as
+ * `^`, `]` or `\\` need no escaping.
+ */
+export function isBlankRow(line: string, delimiter: string): boolean {
+  return Array.from(line).every(
+    (char) => delimiter.includes(char) || /\s/.test(char)
+  );
+}

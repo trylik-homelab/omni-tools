@@ -17,6 +17,13 @@ const siPrefixes: { [key: string]: number } = {
   p: 0.000000000001
 };
 
+/** Up to 9 decimals, without trailing zeros but always keeping one decimal. */
+export function formatDecimal(value: number): string {
+  const fixed = value.toFixed(9);
+  // From 1e21 up toFixed() answers in exponent form, whose zeros matter.
+  return fixed.includes('e') ? fixed : fixed.replace(/0{1,8}$/, '');
+}
+
 export default function NumericInputWithUnit(props: {
   value: { value: number; unit: string };
   disabled?: boolean;
@@ -76,7 +83,8 @@ export default function NumericInputWithUnit(props: {
     }
 
     if (userSelectedUnit) {
-      if (!isNaN(props.value.value)) {
+      // Not computed yet means undefined here, which Number() turns into NaN.
+      if (!Number.isNaN(Number(props.value.value))) {
         const converted = Qty(props.value.value, props.value.unit).to(
           unit
         ).scalar;
@@ -143,10 +151,10 @@ export default function NumericInputWithUnit(props: {
           type="number"
           fullWidth
           sx={{ width: { xs: '75%', sm: '80%', md: '90%' } }}
-          value={(inputValue / siPrefixes[prefix])
-            .toFixed(9)
-            .replace(/(\d*\.\d+?)0+$/, '$1')}
-          onOwnChange={(value) => handleUserValueChange(parseFloat(value))}
+          value={formatDecimal(inputValue / siPrefixes[prefix])}
+          onOwnChange={(value) =>
+            handleUserValueChange(Number.parseFloat(value))
+          }
         />
       </Grid>
 

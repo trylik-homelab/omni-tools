@@ -1,3 +1,4 @@
+import { userRegExp } from '@utils/regex';
 import { itemCounter } from '@utils/string';
 
 export type SplitOperatorType = 'symbol' | 'regex';
@@ -78,7 +79,7 @@ export function TopItemsList(
         break;
       case 'regex':
         array = input
-          .split(new RegExp(splitSeparator))
+          .split(userRegExp(splitSeparator))
           .filter((item) => item !== '');
         break;
     }

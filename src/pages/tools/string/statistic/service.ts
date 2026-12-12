@@ -1,3 +1,4 @@
+import { userRegExp } from '@utils/regex';
 import { InitialValuesType } from './types';
 import { TopItemsList } from '../../list/find-most-popular/service';
 
@@ -18,7 +19,7 @@ function countSentences(text: string, options: InitialValuesType): number {
     ? options.sentenceDelimiters.split(',').map((s) => s.trim())
     : ['.', '!', '?', '...'];
 
-  const regex = new RegExp(`[${sentenceDelimiters.join('')}]`, 'g');
+  const regex = userRegExp(`[${sentenceDelimiters.join('')}]`, 'g');
   const sentences = text
     .split(regex)
     .filter((sentence) => sentence.trim() !== '');
@@ -31,7 +32,7 @@ function wordsStats(
 ): [number, string] {
   const defaultDelimiters = `\\s.,;:!?"“”«»()…`;
   const wordDelimiters = options.wordDelimiters || defaultDelimiters;
-  const regex = new RegExp(`[${wordDelimiters}]`, 'gu');
+  const regex = userRegExp(`[${wordDelimiters}]`, 'gu');
   const words = text.split(regex).filter((word) => word.trim() !== '');
 
   const wordsFrequency = TopItemsList(

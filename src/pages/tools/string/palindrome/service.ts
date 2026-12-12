@@ -1,3 +1,4 @@
+import { userRegExp } from '@utils/regex';
 export type SplitOperatorType = 'symbol' | 'regex';
 
 function isPalindrome(word: string, left: number, right: number): boolean {
@@ -29,7 +30,7 @@ export function palindromeList(
       array = input.split(separator);
       break;
     case 'regex':
-      array = input.split(new RegExp(separator));
+      array = input.split(userRegExp(separator));
       break;
   }
   // trim all items to focus on the word and not biasing the result due to spaces (leading and trailing)

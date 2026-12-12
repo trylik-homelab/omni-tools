@@ -204,8 +204,8 @@ export const getTimeWithTimezone = (
     throw new Error('Invalid date or time format');
   }
 
-  const offsetHours = match[1] ? parseInt(match[1], 10) : 0;
-  const offsetMinutes = match[2] ? parseInt(match[2], 10) : 0;
+  const offsetHours = match[1] ? Number.parseInt(match[1], 10) : 0;
+  const offsetMinutes = match[2] ? Number.parseInt(match[2], 10) : 0;
   const totalOffsetMinutes =
     offsetHours * 60 + (offsetHours < 0 ? -offsetMinutes : offsetMinutes);
 

@@ -68,8 +68,8 @@ export default function ExtractSubstring({ title }: ToolComponentProps) {
       setResult(
         extractSubstring(
           input,
-          parseInt(start, 10),
-          parseInt(length, 10),
+          Number.parseInt(start, 10),
+          Number.parseInt(length, 10),
           multiLine,
           reverse
         )

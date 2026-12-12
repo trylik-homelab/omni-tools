@@ -18,7 +18,7 @@ export const processImage = async (
       // Get current transform attribute or create new one
       let currentTransform = svgElement.getAttribute('transform') || '';
 
-      const angle = parseInt(rotateAngle);
+      const angle = Number.parseInt(rotateAngle);
 
       // Add rotation if needed
       if (angle !== 0) {

@@ -48,7 +48,7 @@ export default function ChangeColorsInPng({ title }: ToolComponentProps) {
     if (!input) return;
 
     const { rate } = optionsValues;
-    compressImage(input, Number(rate)); // Pass the rate as a number
+    return compressImage(input, Number(rate)); // Pass the rate as a number
   };
 
   return (

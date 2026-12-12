@@ -59,9 +59,9 @@ export const processImage = async (
         );
         svgContent = svgContent.replace(rgbRegex, (match, r, g, b) => {
           const matchRgb: [number, number, number, number] = [
-            parseInt(r),
-            parseInt(g),
-            parseInt(b),
+            Number.parseInt(r),
+            Number.parseInt(g),
+            Number.parseInt(b),
             255
           ];
           if (areColorsSimilar(matchRgb, fromColor, similarity)) {
@@ -76,10 +76,10 @@ export const processImage = async (
         );
         svgContent = svgContent.replace(rgbaRegex, (match, r, g, b, a) => {
           const matchRgba: [number, number, number, number] = [
-            parseInt(r),
-            parseInt(g),
-            parseInt(b),
-            Math.round(parseFloat(a) * 255)
+            Number.parseInt(r),
+            Number.parseInt(g),
+            Number.parseInt(b),
+            Math.round(Number.parseFloat(a) * 255)
           ];
           if (areColorsSimilar(matchRgba, fromColor, similarity)) {
             return `rgba(${toColor[0]}, ${toColor[1]}, ${toColor[2]}, ${
@@ -159,9 +159,9 @@ const hexToRgb = (hex: string): [number, number, number, number] | null => {
   const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
   return result
     ? [
-        parseInt(result[1], 16),
-        parseInt(result[2], 16),
-        parseInt(result[3], 16),
+        Number.parseInt(result[1], 16),
+        Number.parseInt(result[2], 16),
+        Number.parseInt(result[3], 16),
         255
       ]
     : null;
@@ -173,10 +173,10 @@ const hexToRgba = (hex: string): [number, number, number, number] | null => {
   );
   return result
     ? [
-        parseInt(result[1], 16),
-        parseInt(result[2], 16),
-        parseInt(result[3], 16),
-        parseInt(result[4], 16)
+        Number.parseInt(result[1], 16),
+        Number.parseInt(result[2], 16),
+        Number.parseInt(result[3], 16),
+        Number.parseInt(result[4], 16)
       ]
     : null;
 };

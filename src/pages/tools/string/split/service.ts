@@ -1,3 +1,4 @@
+import { userRegExp } from '@utils/regex';
 export type SplitOperatorType = 'symbol' | 'regex' | 'length' | 'chunks';
 
 function splitTextByLength(text: string, length: number) {
@@ -51,7 +52,7 @@ export function compute(
       splitText = input.split(symbolValue);
       break;
     case 'regex':
-      splitText = input.split(new RegExp(regexValue));
+      splitText = input.split(userRegExp(regexValue));
       break;
     case 'length':
       splitText = splitTextByLength(input, lengthValue);

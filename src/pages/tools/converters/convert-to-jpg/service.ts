@@ -80,7 +80,7 @@ export const convertToJPG = async (
         try {
           return (await processImage(file, options)) ?? null;
         } catch (error) {
-          console.error(`Error converting ${file.name}:`, error);
+          console.error('Error converting %s:', file.name, error);
           return null;
         }
       })

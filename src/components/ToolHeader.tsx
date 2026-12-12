@@ -1,3 +1,4 @@
+import { randomInt } from '@utils/random';
 import { Box, Button, Stack, styled, useTheme } from '@mui/material';
 import Typography from '@mui/material/Typography';
 import ToolBreadcrumb from './ToolBreadcrumb';
@@ -200,11 +201,7 @@ export default function ToolHeader({
               <Icon
                 icon={icon}
                 fontSize={'250'}
-                color={
-                  categoriesColors[
-                    Math.floor(Math.random() * categoriesColors.length)
-                  ]
-                }
+                color={categoriesColors[randomInt(categoriesColors.length)]}
               />
             </Box>
           </Grid>

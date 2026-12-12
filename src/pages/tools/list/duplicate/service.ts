@@ -1,3 +1,4 @@
+import { userRegExp } from '@utils/regex';
 export type SplitOperatorType = 'symbol' | 'regex';
 
 function interweave(array1: string[], array2: string[]) {
@@ -72,7 +73,7 @@ export function duplicateList(
       break;
     case 'regex':
       array = input
-        .split(new RegExp(splitSeparator))
+        .split(userRegExp(splitSeparator))
         .filter((item) => item !== '');
       break;
   }

@@ -1,3 +1,4 @@
+import { randomFloat, randomInt, shuffle } from '@utils/random';
 import { InitialValuesType, RandomNumberResult } from './types';
 
 /**
@@ -57,16 +58,7 @@ export function generateRandomNumbers(
       }
     }
 
-    const availableArray = Array.from(availableNumbers);
-
-    // Shuffle the available numbers
-    for (let i = availableArray.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [availableArray[i], availableArray[j]] = [
-        availableArray[j],
-        availableArray[i]
-      ];
-    }
+    const availableArray = shuffle(Array.from(availableNumbers));
 
     // Take the first 'count' numbers
     for (let i = 0; i < Math.min(count, availableArray.length); i++) {
@@ -98,9 +90,9 @@ function generateRandomNumber(
   allowDecimals: boolean
 ): number {
   if (allowDecimals) {
-    return Math.random() * (max - min) + min;
+    return randomFloat() * (max - min) + min;
   } else {
-    return Math.floor(Math.random() * (max - min + 1)) + min;
+    return randomInt(max - min + 1) + min;
   }
 }
 
