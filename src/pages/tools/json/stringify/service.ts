@@ -1,3 +1,5 @@
+import JSON5 from 'json5';
+
 export const stringifyJson = (
   input: string,
   indentationType: 'tab' | 'space',
@@ -6,8 +8,9 @@ export const stringifyJson = (
 ): string => {
   let parsedInput;
   try {
-    // Safely evaluate the input string as JavaScript
-    parsedInput = eval('(' + input + ')');
+    // JSON5 reads JavaScript literals (unquoted keys, single quotes, comments,
+    // trailing commas) as data only: it never runs the input as code.
+    parsedInput = JSON5.parse(input);
   } catch (e) {
     throw new Error('Invalid JavaScript object/array');
   }
