@@ -1,5 +1,24 @@
-import { createWorker } from 'tesseract.js';
+import { createWorker, type Page } from 'tesseract.js';
 import { InitialValuesType } from './types';
+
+/** Paragraphs as Tesseract found them, separated by a blank line. */
+export const joinParagraphs = ({
+  blocks,
+  text
+}: Pick<Page, 'blocks' | 'text'>): string => {
+  const paragraphs = (blocks ?? [])
+    .flatMap((block) => block.paragraphs)
+    .map((paragraph) => paragraph.text.trim())
+    .filter(Boolean);
+  return paragraphs.length > 0 ? paragraphs.join('\n\n') : text;
+};
+
+/** Every recognized line, without the blank lines between paragraphs. */
+export const joinLines = (text: string): string =>
+  text
+    .split('\n')
+    .filter((line) => line.trim() !== '')
+    .join('\n');
 
 export const extractTextFromImage = async (
   file: File,
@@ -15,20 +34,17 @@ export const extractTextFromImage = async (
     const imageUrl = URL.createObjectURL(file);
 
     // Recognize text
-    const { data } = await worker.recognize(imageUrl);
+    const { data } = await worker.recognize(
+      imageUrl,
+      {},
+      { text: true, blocks: true }
+    );
 
     // Clean up
     URL.revokeObjectURL(imageUrl);
     await worker.terminate();
 
-    // Process the result based on options
-    if (detectParagraphs) {
-      // Return text with paragraph structure preserved
-      return data.text;
-    } else {
-      // Return plain text with basic formatting
-      return data.text;
-    }
+    return detectParagraphs ? joinParagraphs(data) : joinLines(data.text);
   } catch (error) {
     console.error('Error extracting text from image:', error);
     throw new Error(

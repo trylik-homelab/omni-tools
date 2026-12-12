@@ -83,7 +83,7 @@ export default function RotatePdf({
       }
     };
 
-    getPdfInfo();
+    void getPdfInfo(); // handles its own errors
   }, [input]);
 
   const onValuesChange = (values: InitialValuesType) => {

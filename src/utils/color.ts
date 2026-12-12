@@ -25,7 +25,7 @@ export function convertHexToRGBA(color: string): number {
   }
 
   // Convert the color to a number and add the alpha channel
-  const colorValue = parseInt(color, 16);
+  const colorValue = Number.parseInt(color, 16);
   const alphaChannel = 0xff;
   return (colorValue << 8) | alphaChannel;
 }

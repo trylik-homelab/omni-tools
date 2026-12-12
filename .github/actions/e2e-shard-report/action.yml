@@ -1,0 +1,72 @@
+name: E2E shard report
+description: >-
+  Publish one browser-test shard's counts and listed-file fingerprint as a
+  notice for e2e-merge (HOMEL-516, HOMEL-534). Reads a Playwright JSON report
+  by default, or a pytest junit report with `runner: pytest` (HOMEL-554).
+  Run it with `if: always()`.
+inputs:
+  report:
+    description: >-
+      This shard's report: Playwright JSON (PLAYWRIGHT_JSON_OUTPUT_NAME), or
+      for pytest the file written by --junitxml.
+    required: true
+  list:
+    description: >-
+      What all shards together must cover, listed over the SAME spec selection
+      without sharding: JSON from `playwright test --list --reporter=json`, or
+      for pytest the output of `pytest --collect-only -q`.
+    required: true
+  shard:
+    description: This shard's index (1-based)
+    required: true
+  shard-total:
+    description: Number of shards
+    required: true
+  runner:
+    description: playwright (the Node runner, the default) or pytest
+    required: false
+    default: playwright
+  dependency-projects:
+    description: >-
+      Playwright only: the projects other projects list in `dependencies`
+      (a login `setup` project), comma- or space-separated. Playwright runs
+      them whole in every shard that needs them, so they are checked as
+      "whole or not at all" per shard instead of being counted once per
+      shard against the selection (HOMEL-552). Leave empty when the config
+      has no dependency projects.
+    required: false
+    default: ""
+  root:
+    description: >-
+      pytest only: the directory pytest runs in, relative to the repository,
+      when the project is not at the top. Playwright reports carry their own.
+    required: false
+    default: ""
+outputs:
+  keep_evidence:
+    description: >-
+      'true' when this shard had flaky or unexpected results (HOMEL-952 /
+      FAKT-194); use it to upload traces on flaky-but-green runs.
+    value: ${{ steps.report.outputs.keep_evidence }}
+  flaky:
+    description: Flaky test count for this shard (string integer).
+    value: ${{ steps.report.outputs.flaky }}
+runs:
+  using: composite
+  steps:
+    - id: report
+      shell: bash
+      env:
+        SHARD_INDEX: ${{ inputs.shard }}
+        SHARD_TOTAL: ${{ inputs.shard-total }}
+        REPORT: ${{ inputs.report }}
+        LIST: ${{ inputs.list }}
+        RUNNER: ${{ inputs.runner }}
+        PYTEST_ROOT: ${{ inputs.root }}
+        DEPENDENCY_PROJECTS: ${{ inputs.dependency-projects }}
+      run: |
+        case "$RUNNER" in
+          playwright) node "$GITHUB_ACTION_PATH/shard-report.mjs" "$REPORT" "$LIST" ;;
+          pytest) python3 "$GITHUB_ACTION_PATH/../pytest-shard/pytest_shard.py" report "$REPORT" "$LIST" ;;
+          *) echo "::error title=e2e-shard-report::unknown runner (use playwright or pytest)"; exit 1 ;;
+        esac

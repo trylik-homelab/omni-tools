@@ -267,7 +267,7 @@ export default function InsertCsvColumns({
               <TextFieldWithDesc
                 value={values.rowNumber.toString()}
                 onOwnChange={(val) =>
-                  updateField('rowNumber', parseInt(val) || 0)
+                  updateField('rowNumber', Number.parseInt(val) || 0)
                 }
                 description={t('insertCsvColumns.rowNumberDescription')}
                 type="number"

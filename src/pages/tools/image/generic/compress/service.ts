@@ -29,7 +29,7 @@ export const compressImages = async (
             type: compressedFile.type
           });
         } catch (error) {
-          console.error(`Error compressing ${file.name}:`, error);
+          console.error('Error compressing %s:', file.name, error);
           return null;
         }
       })

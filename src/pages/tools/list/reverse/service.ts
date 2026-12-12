@@ -1,3 +1,4 @@
+import { userRegExp } from '@utils/regex';
 export type SplitOperatorType = 'symbol' | 'regex';
 
 export function reverseList(
@@ -13,7 +14,7 @@ export function reverseList(
       break;
     case 'regex':
       array = input
-        .split(new RegExp(splitSeparator))
+        .split(userRegExp(splitSeparator))
         .filter((item) => item !== '');
       break;
   }

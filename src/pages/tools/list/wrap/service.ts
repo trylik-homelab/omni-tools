@@ -1,3 +1,4 @@
+import { userRegExp } from '@utils/regex';
 export type SplitOperatorType = 'symbol' | 'regex';
 
 function wrap(array: string[], left: string, right: string): string[] {
@@ -20,7 +21,7 @@ export function wrapList(
       array = input.split(splitSeparator);
       break;
     case 'regex':
-      array = input.split(new RegExp(splitSeparator));
+      array = input.split(userRegExp(splitSeparator));
       break;
   }
   if (deleteEmptyItems) {

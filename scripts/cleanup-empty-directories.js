@@ -22,7 +22,7 @@ function deleteEmptyFolders(dirPath, deleteRoot = false) {
   try {
     files = fs.readdirSync(dirPath);
   } catch (err) {
-    console.error(`Error reading directory ${dirPath}:`, err.message);
+    console.error('Error reading directory %s:', dirPath, err.message);
     return false;
   }
 
@@ -46,7 +46,7 @@ function deleteEmptyFolders(dirPath, deleteRoot = false) {
         }
       }
     } catch (err) {
-      console.error(`Error processing ${fullPath}:`, err.message);
+      console.error('Error processing %s:', fullPath, err.message);
     }
   }
 
@@ -59,7 +59,7 @@ function deleteEmptyFolders(dirPath, deleteRoot = false) {
       console.log(`Deleted empty directory: ${dirPath}`);
       return true;
     } catch (err) {
-      console.error(`Error deleting directory ${dirPath}:`, err.message);
+      console.error('Error deleting directory %s:', dirPath, err.message);
       return false;
     }
   }
@@ -74,7 +74,7 @@ function deleteEmptyFolders(dirPath, deleteRoot = false) {
 function cleanupEmptyFolders(targetPath) {
   console.log(`Starting cleanup of empty folders in: ${targetPath}`);
 
-  const absolutePath = path.resolve(targetPath);
+  const absolutePath = path.resolve(targetPath); // nosemgrep: path-join-resolve-traversal
   const result = deleteEmptyFolders(absolutePath, false);
 
   if (result) {

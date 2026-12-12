@@ -1,3 +1,5 @@
+import { isBlankRow } from '@utils/csv';
+
 type CsvToJsonOptions = {
   delimiter: string;
   quote: string;
@@ -30,8 +32,7 @@ export const convertCsvToJson = (
     const trimmedLine = line.trim();
     return (
       trimmedLine &&
-      (!opts.skipEmptyLines ||
-        !containsOnlyCustomCharAndSpaces(trimmedLine, opts.delimiter)) &&
+      (!opts.skipEmptyLines || !isBlankRow(trimmedLine, opts.delimiter)) &&
       !trimmedLine.startsWith(opts.comment)
     );
   });
@@ -92,12 +93,7 @@ const parseValue = (value: string, dynamicTypes: boolean): any => {
   if (value.toLowerCase() === 'true') return true;
   if (value.toLowerCase() === 'false') return false;
   if (value === 'null') return null;
-  if (!isNaN(Number(value))) return Number(value);
+  if (!Number.isNaN(Number(value))) return Number(value);
 
   return value;
 };
-
-function containsOnlyCustomCharAndSpaces(str: string, customChar: string) {
-  const regex = new RegExp(`^[${customChar}\\s]*$`);
-  return regex.test(str);
-}

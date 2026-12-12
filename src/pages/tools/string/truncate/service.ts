@@ -4,7 +4,7 @@ export function truncateText(options: InitialValuesType, text: string) {
   const { truncationSide, maxLength, lineByLine, addIndicator, indicator } =
     options;
 
-  const parsedMaxLength = parseInt(maxLength) || 0;
+  const parsedMaxLength = Number.parseInt(maxLength) || 0;
 
   if (parsedMaxLength < 0) {
     throw new Error('Length value cannot be negative');

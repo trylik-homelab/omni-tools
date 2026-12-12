@@ -1,3 +1,4 @@
+import { userRegExp } from '@utils/regex';
 export type SplitOperatorType = 'symbol' | 'regex';
 
 function rotateArray(array: string[], step: number, right: boolean): string[] {
@@ -34,7 +35,7 @@ export function rotateList(
       array = input.split(splitSeparator);
       break;
     case 'regex':
-      array = input.split(new RegExp(splitSeparator));
+      array = input.split(userRegExp(splitSeparator));
       break;
   }
   if (step !== undefined) {

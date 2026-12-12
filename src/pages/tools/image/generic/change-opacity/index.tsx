@@ -84,10 +84,8 @@ export default function ChangeOpacity({ title }: ToolComponentProps) {
   const [input, setInput] = useState<File | null>(null);
   const [result, setResult] = useState<File | null>(null);
 
-  const compute = (values: InitialValuesType, input: any) => {
-    if (input) {
-      changeOpacity(input, values).then(setResult);
-    }
+  const compute = async (values: InitialValuesType, input: any) => {
+    if (input) setResult(await changeOpacity(input, values));
   };
   return (
     <ToolContent

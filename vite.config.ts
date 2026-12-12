@@ -6,7 +6,7 @@ import backgroundRemovalAssets from './scripts/background-removal-assets.mjs';
 
 const commitSha =
   process.env.COMMIT_SHA ||
-  execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+  execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); // NOSONAR: build-time only, constant command
 
 // https://vitejs.dev/config https://vitest.dev/config
 export default defineConfig({

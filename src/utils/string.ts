@@ -29,7 +29,9 @@ export function capitalizeFirstLetter(string: string | undefined) {
 }
 
 export function isNumber(number: any): boolean {
-  return !isNaN(parseFloat(number)) && isFinite(number);
+  return (
+    !Number.isNaN(Number.parseFloat(number)) && Number.isFinite(Number(number))
+  );
 }
 
 export const updateNumberField = <T>(
@@ -56,6 +58,15 @@ export const replaceSpecialCharacters = (str: string) => {
     .replace(/\\f/g, '\f')
     .replace(/\\v/g, '\v');
 };
+
+/**
+ * Sort comparator with the same order as a bare `.sort()` on strings: by UTF-16
+ * code unit, the same in every locale (uppercase before lowercase).
+ */
+export function compareCodeUnits(a: string, b: string): number {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
+}
 
 export function reverseString(input: string): string {
   return input.split('').reverse().join('');

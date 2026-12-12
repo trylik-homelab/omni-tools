@@ -70,7 +70,7 @@ export default function Rotate({ title }: ToolComponentProps) {
 
   const compute = (optionsValues: InitialValuesType, input: string) => {
     if (input) {
-      const step = parseInt(optionsValues.step, 10) || 1;
+      const step = Number.parseInt(optionsValues.step, 10) || 1;
       const isRight = optionsValues.direction === 'right';
       setResult(rotateString(input, step, isRight, optionsValues.multiLine));
     }

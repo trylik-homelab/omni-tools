@@ -1,3 +1,5 @@
+import { isBlankRow } from '@utils/csv';
+
 import { InitialValuesType } from './types';
 import { beautifyJson } from '../../json/prettify/service';
 import { minifyJson } from '../../json/minify/service';
@@ -17,7 +19,7 @@ export function convertTsvToJson(
     return (
       trimmedLine &&
       (!options.skipEmptyLines ||
-        !containsOnlyCustomCharAndSpaces(trimmedLine, options.delimiter)) &&
+        !isBlankRow(trimmedLine, options.delimiter)) &&
       !trimmedLine.startsWith(options.comment)
     );
   });
@@ -84,12 +86,7 @@ const parseValue = (value: string, dynamicTypes: boolean): any => {
   if (value.toLowerCase() === 'true') return true;
   if (value.toLowerCase() === 'false') return false;
   if (value === 'null') return null;
-  if (!isNaN(Number(value))) return Number(value);
+  if (!Number.isNaN(Number(value))) return Number(value);
 
   return value;
 };
-
-function containsOnlyCustomCharAndSpaces(str: string, customChar: string) {
-  const regex = new RegExp(`^[${customChar}\\s]*$`);
-  return regex.test(str);
-}

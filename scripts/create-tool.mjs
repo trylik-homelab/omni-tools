@@ -31,11 +31,11 @@ function createFolderStructure(basePath, foldersToCreateIndexCount) {
     if (index >= folderArray.length) {
       return;
     }
-    const currentPath = join(currentBase, folderArray[index]);
+    const currentPath = join(currentBase, folderArray[index]); // nosemgrep: path-join-resolve-traversal
     if (!fs.existsSync(currentPath)) {
       fs.mkdirSync(currentPath, { recursive: true });
     }
-    const indexPath = join(currentPath, 'index.ts');
+    const indexPath = join(currentPath, 'index.ts'); // nosemgrep: path-join-resolve-traversal
     if (
       !fs.existsSync(indexPath) &&
       index < folderArray.length - 1 &&
@@ -66,12 +66,12 @@ await createFolderStructure(toolDir, folder.split(sep).length);
 console.log(`Directory created: ${toolDir}`);
 
 const createToolFile = async (name, content) => {
-  const filePath = join(toolDir, name);
+  const filePath = join(toolDir, name); // nosemgrep: path-join-resolve-traversal
   await writeFile(filePath, content.trim());
   console.log(`File created: ${filePath}`);
 };
 
-createToolFile(
+await createToolFile(
   `index.tsx`,
   `
 import { Box } from '@mui/material';
@@ -172,7 +172,7 @@ const getI18nNamespaceFromToolCategory = (category) => {
 };
 
 const i18nNamespace = getI18nNamespaceFromToolCategory(type);
-createToolFile(
+await createToolFile(
   `meta.ts`,
   `
 import { defineTool } from '@tools/defineTool';
@@ -193,7 +193,7 @@ export const tool = defineTool('${type}', {
 `
 );
 
-createToolFile(
+await createToolFile(
   `service.ts`,
   `
 import { InitialValuesType } from './types';
@@ -203,7 +203,7 @@ export function main(input: string, options: InitialValuesType): string {
 }
 `
 );
-createToolFile(
+await createToolFile(
   `types.ts`,
   `
 export type InitialValuesType = {
@@ -211,7 +211,7 @@ export type InitialValuesType = {
 };
 `
 );
-createToolFile(
+await createToolFile(
   `${toolName}.service.test.ts`,
   `
 import { expect, describe, it } from 'vitest';
@@ -257,7 +257,7 @@ indexContent.splice(
     toolNameCamelCase
   )} } from './${toolName}/meta';`
 );
-writeFile(toolsIndex, indexContent.join('\n'));
+await writeFile(toolsIndex, indexContent.join('\n'));
 
 // Update locale JSON file
 const localeFilePath = join(

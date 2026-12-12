@@ -100,7 +100,7 @@ export default function RandomPortGenerator({
               <TextFieldWithDesc
                 value={values.minPort.toString()}
                 onOwnChange={(value) =>
-                  updateField('minPort', parseInt(value) || 1024)
+                  updateField('minPort', Number.parseInt(value) || 1024)
                 }
                 description={t(
                   'randomPortGenerator.options.range.minPortDescription'
@@ -117,7 +117,7 @@ export default function RandomPortGenerator({
               <TextFieldWithDesc
                 value={values.maxPort.toString()}
                 onOwnChange={(value) =>
-                  updateField('maxPort', parseInt(value) || 49151)
+                  updateField('maxPort', Number.parseInt(value) || 49151)
                 }
                 description={t(
                   'randomPortGenerator.options.range.maxPortDescription'
@@ -150,7 +150,9 @@ export default function RandomPortGenerator({
         <Box>
           <TextFieldWithDesc
             value={values.count.toString()}
-            onOwnChange={(value) => updateField('count', parseInt(value) || 5)}
+            onOwnChange={(value) =>
+              updateField('count', Number.parseInt(value) || 5)
+            }
             description={t(
               'randomPortGenerator.options.generation.countDescription'
             )}

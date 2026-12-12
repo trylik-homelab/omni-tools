@@ -86,7 +86,7 @@ export default function CreateTransparent({ title }: ToolComponentProps) {
       }, 'image/png');
     };
 
-    processImage(input, fromRgb, Number(similarity));
+    return processImage(input, fromRgb, Number(similarity));
   };
 
   const getGroups: GetGroupsType<typeof initialValues> = ({

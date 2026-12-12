@@ -122,7 +122,9 @@ export default function CropVideo({ title }: ToolComponentProps) {
               label={t('cropVideo.xCoordinate')}
               type="number"
               value={values.x}
-              onChange={(e) => updateField('x', parseInt(e.target.value) || 0)}
+              onChange={(e) =>
+                updateField('x', Number.parseInt(e.target.value) || 0)
+              }
               size="small"
               slotProps={{
                 htmlInput: { min: 0 }
@@ -132,7 +134,9 @@ export default function CropVideo({ title }: ToolComponentProps) {
               label={t('cropVideo.yCoordinate')}
               type="number"
               value={values.y}
-              onChange={(e) => updateField('y', parseInt(e.target.value) || 0)}
+              onChange={(e) =>
+                updateField('y', Number.parseInt(e.target.value) || 0)
+              }
               size="small"
               slotProps={{
                 htmlInput: { min: 0 }
@@ -145,7 +149,7 @@ export default function CropVideo({ title }: ToolComponentProps) {
               type="number"
               value={values.width}
               onChange={(e) =>
-                updateField('width', parseInt(e.target.value) || 0)
+                updateField('width', Number.parseInt(e.target.value) || 0)
               }
               size="small"
               slotProps={{
@@ -157,7 +161,7 @@ export default function CropVideo({ title }: ToolComponentProps) {
               type="number"
               value={values.height}
               onChange={(e) =>
-                updateField('height', parseInt(e.target.value) || 0)
+                updateField('height', Number.parseInt(e.target.value) || 0)
               }
               size="small"
               slotProps={{

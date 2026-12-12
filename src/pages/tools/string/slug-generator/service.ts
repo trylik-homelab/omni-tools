@@ -7,7 +7,7 @@ function compute(input: string, options: InitialValuesType): string {
     .trim()
     .replace(/[^\w\s-]/g, '')
     .replace(/[\s_-]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+    .replace(/^-|-$/g, '');
 }
 
 export function slugGenerator(

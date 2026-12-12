@@ -26,7 +26,9 @@ export async function protectWithGhostScript(dataStruct: {
 const getListener = (worker: Worker): Promise<string> => {
   return new Promise((resolve, reject) => {
     const listener = (e: MessageEvent) => {
-      resolve(e.data);
+      const { pdfDataURL, error } = e.data;
+      if (error) reject(new Error(error));
+      else resolve(pdfDataURL);
       worker.removeEventListener('message', listener);
       setTimeout(() => worker.terminate(), 0);
     };

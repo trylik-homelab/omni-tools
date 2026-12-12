@@ -1,3 +1,4 @@
+import { randomInt, shuffle } from '@utils/random';
 import { InitialValuesType, RandomPortResult, PortRange } from './types';
 
 // Standard port ranges according to IANA
@@ -80,16 +81,7 @@ export function generateRandomPorts(
       availablePorts.add(i);
     }
 
-    const availableArray = Array.from(availablePorts);
-
-    // Shuffle the available ports
-    for (let i = availableArray.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [availableArray[i], availableArray[j]] = [
-        availableArray[j],
-        availableArray[i]
-      ];
-    }
+    const availableArray = shuffle(Array.from(availablePorts));
 
     // Take the first 'count' ports
     for (let i = 0; i < Math.min(count, availableArray.length); i++) {
@@ -119,7 +111,7 @@ export function generateRandomPorts(
  * Generate a single random port within the specified range
  */
 function generateRandomPort(min: number, max: number): number {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
+  return randomInt(max - min + 1) + min;
 }
 
 /**

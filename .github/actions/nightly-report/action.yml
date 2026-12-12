@@ -1,0 +1,50 @@
+name: Nightly report
+description: >-
+  Teeth for the nightly full run: on red, ping Marek on Telegram and file a
+  planik bug card with the commits since the last green night; on the first
+  green after red, send the all-clear (HOMEL-516). Run it in a job guarded by
+  not-cancelled (see CICD_STANDARDS.md, Two-path CI, for the exact `if:`), one that `needs` the verdict job, on schedule/manual runs only.
+inputs:
+  github-auth:
+    description: >-
+      Token with actions:read, contents:read, and actions:write (needed so an
+      unacquired-shard night can dispatch one workflow_dispatch retry — HOMEL-915).
+      github.token is enough when the workflow grants `actions: write`.
+    required: true
+  result:
+    description: The verdict job's result (`needs.<job>.result`) — anything but `success` is red.
+    required: true
+  detail:
+    description: One line about what failed, for the card
+    required: false
+    default: ""
+  drill:
+    description: "'true' when the red was produced on purpose (drill_fail)"
+    required: false
+    default: "false"
+  planik-project:
+    description: planik project KEY the bug card goes to
+    required: true
+  planik-api-url:
+    description: planik base URL; pass the PLANIK_API_URL entry of the repo's Actions settings
+    required: true
+  planik-auth:
+    description: planik service credential; pass the PLANIK_SERVICE_TOKEN entry of the repo's Actions settings
+    required: true
+  pm-bot-key:
+    description: PM Bot credential; pass the PM_BOT_KEY entry of the repo's Actions settings
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-auth }}
+        NIGHTLY_RESULT: ${{ inputs.result }}
+        NIGHTLY_DETAIL: ${{ inputs.detail }}
+        NIGHTLY_DRILL: ${{ inputs.drill }}
+        PLANIK_PROJECT: ${{ inputs.planik-project }}
+        PLANIK_API_URL: ${{ inputs.planik-api-url }}
+        PLANIK_SERVICE_TOKEN: ${{ inputs.planik-auth }}
+        PM_BOT_KEY: ${{ inputs.pm-bot-key }}
+      run: python3 "$GITHUB_ACTION_PATH/nightly_report.py"

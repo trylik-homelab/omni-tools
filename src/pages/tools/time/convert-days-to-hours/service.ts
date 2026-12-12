@@ -4,9 +4,9 @@ function compute(input: string) {
   if (!containsOnlyDigits(input)) {
     return '';
   }
-  const days = parseFloat(input);
+  const days = Number.parseFloat(input);
   const hours = (days * 24).toFixed(6);
-  return parseFloat(hours);
+  return Number.parseFloat(hours);
 }
 
 export function convertDaysToHours(input: string, hoursFlag: boolean): string {

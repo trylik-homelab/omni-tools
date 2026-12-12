@@ -1,3 +1,4 @@
+import { userRegExp } from '@utils/regex';
 export type SplitOperatorType = 'symbol' | 'regex';
 
 export function truncateList(
@@ -15,7 +16,7 @@ export function truncateList(
       array = input.split(splitSeparator);
       break;
     case 'regex':
-      array = input.split(new RegExp(splitSeparator));
+      array = input.split(userRegExp(splitSeparator));
       break;
   }
   if (length !== undefined) {

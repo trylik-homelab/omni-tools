@@ -7,7 +7,7 @@ on the card; the inherited Netlify job does not deploy convert.trylik.pl.
 
 ## Compatibility changes
 
-- Node 24 is the common development, CI and Docker baseline. Use `npm ci` with
+- Node 26 (since OMNI-36/54; 24 before) is the common development, CI and Docker baseline. Use `npm ci` with
   the committed npm lockfile; npm is the package manager used by this repository.
 - React 19 and MUI 9 require the new Grid sizing API, slot props and `sx` for
   system styling. Page titles use React's native `<title>` support, replacing

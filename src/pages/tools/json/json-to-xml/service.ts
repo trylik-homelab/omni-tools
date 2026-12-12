@@ -41,7 +41,7 @@ const convertObjectToXml = (
 
   for (const key in obj) {
     const value = obj[key];
-    const keyString = isNaN(Number(key)) ? key : `row-${key}`;
+    const keyString = Number.isNaN(Number(key)) ? key : `row-${key}`;
 
     // Handle null values
     if (value === null) {

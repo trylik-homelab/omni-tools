@@ -1,3 +1,4 @@
+import { userRegExp } from '@utils/regex';
 import { isNumber } from 'utils/string';
 
 export type SortingMethod = 'numeric' | 'alphabetic' | 'length';
@@ -98,7 +99,7 @@ export function Sort(
       array = input.split(splitSeparator);
       break;
     case 'regex':
-      array = input.split(new RegExp(splitSeparator));
+      array = input.split(userRegExp(splitSeparator));
       break;
   }
   let result: string;

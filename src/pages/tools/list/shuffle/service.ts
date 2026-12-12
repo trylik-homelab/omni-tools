@@ -1,14 +1,6 @@
+import { shuffle } from '@utils/random';
+import { userRegExp } from '@utils/regex';
 export type SplitOperatorType = 'symbol' | 'regex';
-
-// function that randomize the array
-function shuffleArray(array: string[]): string[] {
-  const shuffledArray = array.slice(); // Create a copy of the array
-  for (let i = shuffledArray.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffledArray[i], shuffledArray[j]] = [shuffledArray[j], shuffledArray[i]];
-  }
-  return shuffledArray;
-}
 
 export function shuffleList(
   splitOperatorType: SplitOperatorType,
@@ -24,10 +16,10 @@ export function shuffleList(
       array = input.split(splitSeparator);
       break;
     case 'regex':
-      array = input.split(new RegExp(splitSeparator));
+      array = input.split(userRegExp(splitSeparator));
       break;
   }
-  shuffledArray = shuffleArray(array);
+  shuffledArray = shuffle(array);
   if (length !== undefined) {
     if (length <= 0) {
       throw new Error('Length value must be a positive number.');

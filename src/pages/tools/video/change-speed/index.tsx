@@ -76,7 +76,7 @@ export default function ChangeSpeed({
       const outputName = 'output.mp4';
 
       try {
-        ffmpeg.writeFile(fileName, await fetchFile(file));
+        await ffmpeg.writeFile(fileName, await fetchFile(file));
 
         const videoFilter = `setpts=${1 / newSpeed}*PTS`;
         const audioFilter = computeAudioFilter(newSpeed);
@@ -122,7 +122,7 @@ export default function ChangeSpeed({
     };
 
     // Here we set the output video
-    processVideo(input, newSpeed);
+    return processVideo(input, newSpeed);
   };
 
   const getGroups: GetGroupsType<InitialValuesType> | null = ({

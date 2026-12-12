@@ -18,7 +18,8 @@ client-side toolbox (image/video/audio/PDF/text/JSON/CSV/XML/date/math tools).
 ## Stack and layout
 
 React 19 + TypeScript 7 + Vite 8 + MUI 9, i18next, Vitest 5 (happy-dom), Playwright, ESLint 10 + Prettier.
-Node 24 in development, CI and the Dockerfile. See `docs/maintenance/OMNI-29.md`
+Node 26 in development, CI and the Dockerfile: the major lives in `.nvmrc`, the Dockerfile pins an exact
+version of it, and `src/node-version.test.ts` fails when they disagree. See `docs/maintenance/OMNI-29.md`
 for compiler API compatibility and the ONNX runtime asset adapter.
 
 - `src/pages/tools/<category>/<tool>/`: one folder per tool, with `index.tsx` (UI), `meta.ts`
@@ -33,7 +34,7 @@ for compiler API compatibility and the ONNX runtime asset adapter.
 ## Commands
 
 ```bash
-npm ci                     # install the committed npm lockfile (Node 24)
+npm ci                     # install the committed npm lockfile (Node 26)
 npm test -- --maxWorkers=4  # unit tests, one-shot; bound workers on shared dev hosts
 npm run typecheck          # tsc --noEmit, clean, ~17s
 npm run build              # tsc && vite build → dist/ (gitignored), ~50s
@@ -57,15 +58,25 @@ npm run dev                # vite dev server → http://localhost:5173
 - Ports: when you stop a server, free it with `fuser -k 4173/tcp` rather than `pkill -f vite`,
   because `pkill -f` also matches the invoking shell's own command line.
 
-## CI (`.github/workflows/ci.yml`)
+## CI (`.github/workflows/ci.yml`, `e2e.yml`, `ci-escalate.yml`)
 
-Runs on every PR to `main` and on push to `main`. It uses **GitHub-hosted `ubuntu-latest` on purpose**:
-the repo is public, and the org's self-hosted runner group blocks public repos (HOMEL-354/355).
-Don't move it to `[self-hosted, homelab]`.
+Runs on every PR to `main` and on push to `main`. It uses **GitHub-hosted `ubuntu-latest` /
+`ubuntu-24.04` on purpose**: the repo is public, and the org's self-hosted runner group blocks
+public repos (HOMEL-354/355). Don't move it to `[self-hosted, homelab]`.
 
-- `test-and-build` (`npm run test` + `npm run build`) is **the real gate**.
-- `Playwright Tests` is `continue-on-error`. Upstream's image tools flake in headless CI, so it
-  shows red without blocking. Don't read a red Playwright job as your regression without checking the report.
+- `test-and-build` in `ci.yml` (`npm run test` + `npm run build`) runs in full on every PR.
+- Browser tests run under the **two-path CI standard** (HOMEL-516 / OMNI-3) in `e2e.yml`, driven by
+  `.github/ci-paths.json` (pinned by `src/ci-paths.test.ts`). Because this repo is public and
+  cannot call private `trylik-homelab/homelab/actions/*`, the five shared actions (`_lib`,
+  `ci-path`, `e2e-shard-report`, `e2e-merge`, `nightly-report`, `ci-escalate`) are copied into
+  `.github/actions/`.
+  - `CI path` labels each PR `ci-path:short` or `ci-path:long`. Adding `ci:long` triggers
+    `ci-escalate.yml` to re-run `e2e.yml` on the long path.
+  - `shards: 1` is chosen by measurement: the full Playwright test run is ~70–95s while
+    `playwright install --with-deps` dominates wall-clock time on GitHub-hosted runners.
+  - Read the single check **`E2E result`** for the browser verdict.
+  - Nightly runs (`schedule` / `workflow_dispatch` on `main`) run the full suite and gate the short
+    path.
 - `deploy` (Netlify) is an upstream leftover and a **no-op**: the secrets are unset, and the log
   says "Netlify credentials not provided, not deployable". A green `deploy` does **not** mean shipped.
 
@@ -94,6 +105,12 @@ SSH credentials: vault item `ubuntuDocker trylik SSH`. No other secrets are invo
 - Keep the fork's customisations when pulling from upstream: the Polish locale and default, the navbar
   with the upstream Discord/GitHub/"Hire me" links removed, and Swetrix analytics in `index.html`
   (`stats.trylik.pl`; the pid is not a secret).
+- Third-party code copied into the repo goes in a `vendor/` folder (`src/lib/ghostscript/vendor/`,
+  `public/assets/vendor/`) and is not edited. Code analysis skips those folders.
+- Randomness comes from `src/utils/random.ts` (Web Crypto), never `Math.random()`. Patterns typed by the
+  user go through `userRegExp` in `src/utils/regex.ts`.
+- Keep **one** konva version: `overrides` in `package.json` makes the image editor share ours. Two copies
+  crash it (`_getFillType is not a function`).
 - Tools must stay **client-side only**. Never add a server call that uploads user files.
 
 ## Gotchas

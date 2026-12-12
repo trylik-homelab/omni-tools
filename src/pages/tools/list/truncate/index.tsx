@@ -88,7 +88,7 @@ export default function Truncate({ title }: ToolComponentProps) {
   const compute = (optionsValues: InitialValuesType, input: string) => {
     if (input) {
       try {
-        const length = parseInt(optionsValues.length, 10);
+        const length = Number.parseInt(optionsValues.length, 10);
         setResult(
           truncateList(
             optionsValues.splitOperatorType,

@@ -84,12 +84,12 @@ export default function ConvertJgpToPng({ title }: ToolComponentProps) {
         return;
       }
 
-      processImage(input, {
+      await processImage(input, {
         color: rgb,
         similarity: Number(optionsValues.similarity)
       });
     } else {
-      processImage(input);
+      await processImage(input);
     }
   };
 

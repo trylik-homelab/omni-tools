@@ -74,7 +74,7 @@ export default function SplitPdf({ title }: ToolComponentProps) {
       }
     };
 
-    getPdfInfo();
+    void getPdfInfo(); // handles its own errors
   }, [input]);
 
   const onValuesChange = (values: InitialValuesType) => {

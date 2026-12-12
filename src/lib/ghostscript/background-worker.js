@@ -1,7 +1,9 @@
 import { COMPRESS_ACTION, PROTECT_ACTION } from './worker-init';
 
 function loadScript() {
-  import('./gs-worker.js');
+  import('./vendor/gs-worker.js').catch((error) => {
+    self.postMessage({ error: `Failed to load Ghostscript: ${error.message}` });
+  });
 }
 
 var Module;
@@ -160,8 +162,8 @@ self.addEventListener('message', function ({ data: e }) {
     return;
   }
   console.log('Message received from main script', e.data);
-  const responseCallback = ({ pdfDataURL, type }) => {
-    self.postMessage(pdfDataURL);
+  const responseCallback = ({ pdfDataURL, error }) => {
+    self.postMessage({ pdfDataURL, error });
   };
   if (e.data.type === COMPRESS_ACTION) {
     compressPdf(e.data, responseCallback);

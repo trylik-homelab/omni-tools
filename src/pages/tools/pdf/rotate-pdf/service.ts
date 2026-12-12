@@ -23,7 +23,7 @@ export function parsePageRanges(
 
     if (trimmedRange.includes('-')) {
       const [start, end] = trimmedRange.split('-').map(Number);
-      if (!isNaN(start) && !isNaN(end)) {
+      if (!Number.isNaN(start) && !Number.isNaN(end)) {
         // Handle both forward and reversed ranges
         const normalizedStart = Math.min(start, end);
         const normalizedEnd = Math.max(start, end);
@@ -37,8 +37,8 @@ export function parsePageRanges(
         }
       }
     } else {
-      const pageNum = parseInt(trimmedRange, 10);
-      if (!isNaN(pageNum) && pageNum >= 1 && pageNum <= totalPages) {
+      const pageNum = Number.parseInt(trimmedRange, 10);
+      if (!Number.isNaN(pageNum) && pageNum >= 1 && pageNum <= totalPages) {
         pageNumbers.add(pageNum);
       }
     }

@@ -1,3 +1,4 @@
+import { userRegExp } from '@utils/regex';
 export type SplitOperatorType = 'symbol' | 'regex';
 
 // Function that builds the unique items array handling caseSensitive and absolutelyUnique options
@@ -38,7 +39,7 @@ export function findUniqueCompute(
       break;
     case 'regex':
       array = input
-        .split(new RegExp(splitSeparator))
+        .split(userRegExp(splitSeparator))
         .filter((item) => item !== '');
       break;
   }

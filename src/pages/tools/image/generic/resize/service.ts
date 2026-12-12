@@ -45,8 +45,8 @@ const processImage = async (
       }
 
       // Default dimensions if still not available
-      originalWidth = originalWidth ? parseFloat(originalWidth) : 300;
-      originalHeight = originalHeight ? parseFloat(originalHeight) : 150;
+      originalWidth = originalWidth ? Number.parseFloat(originalWidth) : 300;
+      originalHeight = originalHeight ? Number.parseFloat(originalHeight) : 150;
 
       // Calculate new dimensions
       let newWidth = originalWidth;
@@ -54,24 +54,24 @@ const processImage = async (
 
       if (resizeMethod === 'pixels') {
         if (dimensionType === 'width') {
-          newWidth = parseInt(width);
+          newWidth = Number.parseInt(width);
           if (maintainAspectRatio) {
             newHeight = Math.round((newWidth / originalWidth) * originalHeight);
           } else {
-            newHeight = parseInt(height);
+            newHeight = Number.parseInt(height);
           }
         } else {
           // height
-          newHeight = parseInt(height);
+          newHeight = Number.parseInt(height);
           if (maintainAspectRatio) {
             newWidth = Math.round((newHeight / originalHeight) * originalWidth);
           } else {
-            newWidth = parseInt(width);
+            newWidth = Number.parseInt(width);
           }
         }
       } else {
         // percentage
-        const scale = parseInt(percentage) / 100;
+        const scale = Number.parseInt(percentage) / 100;
         newWidth = Math.round(originalWidth * scale);
         newHeight = Math.round(originalHeight * scale);
       }
@@ -119,26 +119,26 @@ const processImage = async (
 
       if (resizeMethod === 'pixels') {
         if (dimensionType === 'width') {
-          newWidth = parseInt(width);
+          newWidth = Number.parseInt(width);
           if (maintainAspectRatio) {
             scaleFilter = `scale=${newWidth}:-1`;
           } else {
-            newHeight = parseInt(height);
+            newHeight = Number.parseInt(height);
             scaleFilter = `scale=${newWidth}:${newHeight}`;
           }
         } else {
           // height
-          newHeight = parseInt(height);
+          newHeight = Number.parseInt(height);
           if (maintainAspectRatio) {
             scaleFilter = `scale=-1:${newHeight}`;
           } else {
-            newWidth = parseInt(width);
+            newWidth = Number.parseInt(width);
             scaleFilter = `scale=${newWidth}:${newHeight}`;
           }
         }
       } else {
         // percentage
-        const scale = parseInt(percentage) / 100;
+        const scale = Number.parseInt(percentage) / 100;
         scaleFilter = `scale=iw*${scale}:ih*${scale}`;
       }
 
@@ -171,24 +171,24 @@ const processImage = async (
 
   if (resizeMethod === 'pixels') {
     if (dimensionType === 'width') {
-      newWidth = parseInt(width);
+      newWidth = Number.parseInt(width);
       if (maintainAspectRatio) {
         newHeight = Math.round((newWidth / img.width) * img.height);
       } else {
-        newHeight = parseInt(height);
+        newHeight = Number.parseInt(height);
       }
     } else {
       // height
-      newHeight = parseInt(height);
+      newHeight = Number.parseInt(height);
       if (maintainAspectRatio) {
         newWidth = Math.round((newHeight / img.height) * img.width);
       } else {
-        newWidth = parseInt(width);
+        newWidth = Number.parseInt(width);
       }
     }
   } else {
     // percentage
-    const scale = parseInt(percentage) / 100;
+    const scale = Number.parseInt(percentage) / 100;
     newWidth = Math.round(img.width * scale);
     newHeight = Math.round(img.height * scale);
   }
@@ -228,7 +228,7 @@ export const resizeImages = async (
         try {
           return await processImage(file, options);
         } catch (error) {
-          console.error(`Error processing ${file.name}:`, error);
+          console.error('Error processing %s:', file.name, error);
           return null;
         }
       })

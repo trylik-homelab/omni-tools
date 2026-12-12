@@ -19,7 +19,7 @@ export const convertToWebp = async (
 
           return processedImage;
         } catch (error) {
-          console.error(`Error converting ${file.name} to WEBP:`, error);
+          console.error('Error converting %s to WEBP:', file.name, error);
           return null;
         }
       })
@@ -89,7 +89,8 @@ async function processImage(
 
     const blob: Blob = await new Promise((resolve, reject) => {
       canvas.toBlob(
-        (b) => (b ? resolve(b) : reject('Canvas toBlob returned null')),
+        (b) =>
+          b ? resolve(b) : reject(new Error('Canvas toBlob returned null')),
         'image/webp',
         quality / 100
       );
@@ -97,7 +98,7 @@ async function processImage(
 
     return new File([blob], fileName, { type: 'image/webp' });
   } catch (error) {
-    console.error(`Error converting ${file.name} to WEBP:`, error);
+    console.error('Error converting %s to WEBP:', file.name, error);
     return null;
   } finally {
     URL.revokeObjectURL(img.src);

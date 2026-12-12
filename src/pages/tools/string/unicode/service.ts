@@ -15,7 +15,7 @@ export function unicode(input: string, options: InitialValuesType): string {
     return result;
   } else {
     return input.replace(/\\u([\dA-Fa-f]{4})/g, (match, grp) => {
-      return String.fromCharCode(parseInt(grp, 16));
+      return String.fromCharCode(Number.parseInt(grp, 16));
     });
   }
 }

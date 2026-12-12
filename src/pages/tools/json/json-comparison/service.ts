@@ -1,8 +1,7 @@
 const fixTrailingCommas = (json: string): string => {
   // Replace trailing commas in objects and arrays with proper JSON syntax
-  return json
-    .replace(/,\s*([}\]])/g, '$1') // Remove trailing commas in objects and arrays
-    .replace(/,\s*\n\s*([}\]])/g, '\n$1'); // Also handle when the closing bracket is on a new line
+  // (\s also matches newlines, so a closing bracket on the next line is covered)
+  return json.replace(/,\s*([}\]])/g, '$1');
 };
 
 const tryParseJSON = (
