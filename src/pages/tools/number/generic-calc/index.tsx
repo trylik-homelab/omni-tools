@@ -17,52 +17,21 @@ import { InitialValuesType } from './types';
 import type { AlternativeVarInfo, GenericCalcType } from './data/types';
 import { dataTableLookup } from 'datatables';
 
-import nerdamer from 'nerdamer-prime';
-import 'nerdamer-prime/Algebra';
-import 'nerdamer-prime/Solve';
-import 'nerdamer-prime/Calculus';
 import Qty from 'js-quantities';
 import { CustomSnackBarContext } from 'contexts/CustomSnackBarContext';
 import Typography from '@mui/material/Typography';
 import Grid from '@mui/material/Grid';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useTranslation } from 'react-i18next';
+import { compareCodeUnits } from '@utils/string';
 import { validNamespaces } from '../../../../i18n';
+import { evaluateFormula, solveEquationFor } from './service';
 
-// `solveFor` is attached at runtime by the 'nerdamer-prime/Solve' add-on
-// imported above, so nerdamer-prime >= 1.3 types it as optional.
-function solveFor(
-  expr: nerdamer.NerdamerExpression,
-  varName: string
-): nerdamer.NerdamerExpression[] {
-  if (expr.solveFor === undefined) {
-    throw new Error('nerdamer Solve add-on is not loaded');
-  }
-  return expr.solveFor(varName);
-}
-
-function numericSolveEquationFor(
-  equation: string,
-  varName: string,
-  variables: { [key: string]: number }
-) {
-  let expr = nerdamer(equation);
-  for (const key in variables) {
-    expr = expr.sub(key, variables[key].toString());
-  }
-
-  let result: nerdamer.NerdamerExpression | nerdamer.NerdamerExpression[] =
-    solveFor(expr, varName);
-
-  // Sometimes the result is an array, check for it while keeping linter happy
-  if (
-    (result as unknown as nerdamer.NerdamerExpression).toDecimal === undefined
-  ) {
-    result = (result as unknown as nerdamer.NerdamerExpression[])[0];
-  }
-
-  return parseFloat(
-    (result as unknown as nerdamer.NerdamerExpression).evaluate().toDecimal()
+function getVariableValues(vars: InitialValuesType['vars']): {
+  [name: string]: number;
+} {
+  return Object.fromEntries(
+    Object.entries(vars).map(([name, { value }]) => [name, value])
   );
 }
 
@@ -184,7 +153,7 @@ export default async function makeTool(
       }
       if (variable.default === undefined) {
         initialValues.vars[variable.name] = {
-          value: NaN,
+          value: Number.NaN,
           unit: variable.unit
         };
         initialValues.outputVariable = variable.name;
@@ -219,14 +188,16 @@ export default async function makeTool(
         unit: string;
       }
     ) {
-      if (isNaN(mainValue.value)) return NaN;
+      if (Number.isNaN(Number(mainValue.value))) return Number.NaN;
       const canonicalValue = Qty(mainValue.value, mainValue.unit).to(
         mainInfo.unit
       ).scalar;
 
-      return numericSolveEquationFor(alternateInfo.formula, 'x', {
-        v: canonicalValue
-      });
+      return (
+        solveEquationFor(alternateInfo.formula, 'x', {
+          v: canonicalValue
+        }) ?? Number.NaN
+      );
     }
 
     function getMainFromAlternate(
@@ -237,14 +208,16 @@ export default async function makeTool(
         unit: string;
       }
     ) {
-      if (isNaN(alternateValue.value)) return NaN;
+      if (Number.isNaN(Number(alternateValue.value))) return Number.NaN;
       const canonicalValue = Qty(alternateValue.value, alternateValue.unit).to(
         alternateInfo.unit
       ).scalar;
 
-      return numericSolveEquationFor(alternateInfo.formula, 'v', {
-        x: canonicalValue
-      });
+      return (
+        solveEquationFor(alternateInfo.formula, 'v', {
+          x: canonicalValue
+        }) ?? Number.NaN
+      );
     }
 
     return (
@@ -291,7 +264,9 @@ export default async function makeTool(
                               value={values.presets[preset.title]}
                               options={[
                                 '<custom>',
-                                ...Object.keys(preset.source.data).sort()
+                                ...Object.keys(preset.source.data).sort(
+                                  compareCodeUnits
+                                )
                               ]}
                               sx={{ width: '80%' }}
                               onChange={(event, newValue) => {
@@ -449,7 +424,7 @@ export default async function makeTool(
                                             alt,
                                             variable,
                                             values.vars[variable.name]
-                                          ) || NaN,
+                                          ) || Number.NaN,
                                         unit: alt.unit || ''
                                       }}
                                       disabled={
@@ -551,94 +526,40 @@ export default async function makeTool(
             showSnackBar('Please select a solve for variable', 'error');
             return;
           }
-          let expr: nerdamer.NerdamerExpression | null = null;
+          const { outputVariable } = values;
+          const known = getVariableValues(values.vars);
+          delete known[outputVariable];
+          const equation =
+            calcData.variables.find(({ name }) => name === outputVariable)
+              ?.formula ?? calcData.formula;
+          const solution = solveEquationFor(equation, outputVariable, known);
 
-          for (const variable of calcData.variables) {
-            if (variable.name === values.outputVariable) {
-              if (variable.formula !== undefined) {
-                expr = nerdamer(variable.formula);
-              }
-            }
+          if (solution === null) {
+            values.vars[outputVariable].value = Number.NaN;
+            setExtraOutputs(
+              Object.fromEntries(
+                (calcData.extraOutputs ?? []).map(({ title }) => [
+                  title,
+                  Number.NaN
+                ])
+              )
+            );
+            throw new Error('No solution found for this input');
           }
 
-          if (expr == null) {
-            expr = nerdamer(calcData.formula);
-          }
-          if (expr == null) {
-            throw new Error('No formula found');
+          if (values.vars[outputVariable] != undefined) {
+            values.vars[outputVariable].value = solution;
           }
 
-          Object.keys(values.vars).forEach((key) => {
-            if (key === values.outputVariable) return;
-            if (expr === null) {
-              throw new Error('Math fail');
-            }
-            expr = expr.sub(key, values.vars[key].value.toString());
-          });
-
-          let result:
-            nerdamer.NerdamerExpression | nerdamer.NerdamerExpression[] =
-            solveFor(expr, values.outputVariable);
-
-          // Sometimes the result is an array
-          if (
-            (result as unknown as nerdamer.NerdamerExpression).toDecimal ===
-            undefined
-          ) {
-            if (
-              (result as unknown as nerdamer.NerdamerExpression[])?.length < 1
-            ) {
-              values.vars[values.outputVariable].value = NaN;
-              if (calcData.extraOutputs !== undefined) {
-                // Update extraOutputs using setState
-                setExtraOutputs((prevState) => {
-                  const newState = { ...prevState };
-                  for (let i = 0; i < calcData.extraOutputs!.length; i++) {
-                    const extraOutput = calcData.extraOutputs![i];
-                    newState[extraOutput.title] = NaN;
-                  }
-                  return newState;
-                });
-              }
-              throw new Error('No solution found for this input');
-            }
-            result = (result as unknown as nerdamer.NerdamerExpression[])[0];
-          }
-
-          if (result) {
-            if (values.vars[values.outputVariable] != undefined) {
-              values.vars[values.outputVariable].value = parseFloat(
-                (result as unknown as nerdamer.NerdamerExpression)
-                  .evaluate()
-                  .toDecimal()
-              );
-            }
-          } else {
-            values.vars[values.outputVariable].value = NaN;
-          }
-
-          if (calcData.extraOutputs !== undefined) {
-            for (let i = 0; i < calcData.extraOutputs.length; i++) {
-              const extraOutput = calcData.extraOutputs[i];
-
-              let expr = nerdamer(extraOutput.formula);
-
-              Object.keys(values.vars).forEach((key) => {
-                expr = expr.sub(key, values.vars[key].value.toString());
-              });
-
-              // todo could this have multiple solutions too?
-              const result: nerdamer.NerdamerExpression = expr.evaluate();
-
-              if (result) {
-                // Update extraOutputs state properly
-                setExtraOutputs((prevState) => ({
-                  ...prevState,
-                  [extraOutput.title]: parseFloat(result.toDecimal())
-                }));
-              }
-            }
-          }
+          const solved = getVariableValues(values.vars);
+          setExtraOutputs(
+            Object.fromEntries(
+              (calcData.extraOutputs ?? []).map(({ title, formula }) => [
+                title,
+                evaluateFormula(formula, solved)
+              ])
+            )
+          );
         }}
       />
     );
