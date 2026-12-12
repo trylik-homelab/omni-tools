@@ -18,7 +18,8 @@ client-side toolbox (image/video/audio/PDF/text/JSON/CSV/XML/date/math tools).
 ## Stack and layout
 
 React 19 + TypeScript 7 + Vite 8 + MUI 9, i18next, Vitest 5 (happy-dom), Playwright, ESLint 10 + Prettier.
-Node 24 in development, CI and the Dockerfile. See `docs/maintenance/OMNI-29.md`
+Node 26 in development, CI and the Dockerfile: the major lives in `.nvmrc`, the Dockerfile pins an exact
+version of it, and `src/node-version.test.ts` fails when they disagree. See `docs/maintenance/OMNI-29.md`
 for compiler API compatibility and the ONNX runtime asset adapter.
 
 - `src/pages/tools/<category>/<tool>/`: one folder per tool, with `index.tsx` (UI), `meta.ts`
@@ -33,7 +34,7 @@ for compiler API compatibility and the ONNX runtime asset adapter.
 ## Commands
 
 ```bash
-npm ci                     # install the committed npm lockfile (Node 24)
+npm ci                     # install the committed npm lockfile (Node 26)
 npm test -- --maxWorkers=4  # unit tests, one-shot; bound workers on shared dev hosts
 npm run typecheck          # tsc --noEmit, clean, ~17s
 npm run build              # tsc && vite build → dist/ (gitignored), ~50s
@@ -104,6 +105,12 @@ SSH credentials: vault item `ubuntuDocker trylik SSH`. No other secrets are invo
 - Keep the fork's customisations when pulling from upstream: the Polish locale and default, the navbar
   with the upstream Discord/GitHub/"Hire me" links removed, and Swetrix analytics in `index.html`
   (`stats.trylik.pl`; the pid is not a secret).
+- Third-party code copied into the repo goes in a `vendor/` folder (`src/lib/ghostscript/vendor/`,
+  `public/assets/vendor/`) and is not edited. Code analysis skips those folders.
+- Randomness comes from `src/utils/random.ts` (Web Crypto), never `Math.random()`. Patterns typed by the
+  user go through `userRegExp` in `src/utils/regex.ts`.
+- Keep **one** konva version: `overrides` in `package.json` makes the image editor share ours. Two copies
+  crash it (`_getFillType is not a function`).
 - Tools must stay **client-side only**. Never add a server call that uploads user files.
 
 ## Gotchas
